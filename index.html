@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>玉瑶司 · 手绘二维码</title><link rel="icon" href="boy.png"><link rel="stylesheet" href="font.css"><link rel="stylesheet" href="ui.css"><script defer src="lib.js"></script><script defer src="engine.js"></script><script defer src="ui.js"></script></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>玉瑶司 · 手绘二维码</title><link rel="icon" href="boy.png"><link rel="stylesheet" href="font.css"><link rel="stylesheet" href="ui.css"><script defer src="lib.js"></script><script defer src="engine.js"></script><script defer src="patterns.js"></script><script defer src="ui.js"></script></head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M2 12h20M8 8h1m6 8h1"/></symbol>
@@ -14,13 +14,13 @@
 <div class="row"><label for="link">链接或文字</label><button id="import"><svg><use href="#scan"/></svg>识别原二维码</button></div>
 <div class="box"><input id="link" value="https://example.com" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴链接或输入文字"><button id="clear" aria-label="清空内容">×</button></div>
 <input type="file" id="source" hidden accept="image/*">
-<div class="row">手绘图案</div>
+<div class="row">手绘图案<button id="choose">挑选小图案 · 121 款</button></div>
 <div class="tiles">
-<button data-kind="0" aria-pressed="true"><img src="boy.png" alt="">云游小道童</button>
-<button data-kind="1" aria-pressed="false"><img src="gourd.png" alt="">道家小物</button>
+<button data-kind="1" aria-pressed="true"><img src="gourd.png" alt="">百宝混搭</button>
+<button data-kind="0" aria-pressed="false"><img src="boy.png" alt="">云游小道童</button>
 <button id="custom" data-kind="2" aria-pressed="false"><span id="plus">＋</span>自选底图</button>
 </div><input type="file" hidden id="picture" accept="image/*">
-<div class="row">墨色 <small id="tint">原彩</small></div>
+<div id="choices"><div id="themes"></div><button id="feature" aria-pressed="true">✓ 突出主图</button><button id="pinned"></button></div><div class="row">墨色 <small id="tint">原彩</small></div>
 <div id="inks"></div>
 <div class="row"><label for="title">落款 <small>选填</small></label></div>
 <div class="box"><input id="title" placeholder="例如 玉瑶司国学工作室" maxlength="18"><small id="length">0/18</small></div>
@@ -31,8 +31,8 @@
 <div class="paper"><img id="preview" alt="手绘二维码预览" hidden><div id="empty">正在绘制…</div></div>
 <div role="status" id="status">生成中…</div>
 </div>
-<div class="actions"><button id="mix"><svg><use href="#shuffle"/></svg>换一张</button><button id="download" disabled><svg><use href="#save"/></svg>下载 PNG</button></div>
+<div class="actions"><button id="previous" title="上一张" aria-label="上一张" disabled><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg></button><button id="mix"><svg><use href="#shuffle"/></svg>换一张</button><button id="download" disabled><svg><use href="#save"/></svg>下载 PNG</button></div>
 </section></main>
 <footer>仅在本机处理 · 不上传图片和链接</footer>
-<dialog id="guide"><form method="dialog"><button aria-label="关闭">×</button></form><h2>使用说明</h2><p>输入网址或文字，或点击「识别原二维码」导入截图。请核对识别出的内容，系统会照原文编码。</p><p>选择手绘图案和墨色。自选底图建议用白底、粗线条的正方形插画。链接越短，能保留的图案越多。「换一张」会调整线条或小物位置。</p><p>落款只显示在图片下方。通过两种尺寸的本地解码检查后即可下载。在手机上也可以长按成图保存。</p><p>识别效果会受光线、打印和压缩影响。收款码请先用微信扫码核对收款方，再投入使用。</p></dialog>
+<dialog id="picker"><div class="pickhead"><h2>挑选小图案</h2><button id="closePicker" aria-label="关闭">×</button></div><p>最多固定 6 款。开启「突出主图」后，第一款会放大显示。</p><div id="gallery"></div><div class="pickfoot"><button id="resetPins">清空选择</button><button id="applyPins">确认</button></div></dialog><dialog id="guide"><form method="dialog"><button aria-label="关闭">×</button></form><h2>使用说明</h2><p>输入网址或文字，或点击「识别原二维码」导入截图。请核对识别出的内容，系统会照原文编码。</p><p>选择手绘图案和墨色。自选底图建议用白底、粗线条的正方形插画。链接越短，能保留的图案越多。百宝混搭会按输入内容和随机种子组合小图案。点「挑选小图案」可固定最多六款，换一张时保留它们。开启「突出主图」后，最先选中的图案会放大显示。道童和自选底图模式只改变线条。</p><p>落款只显示在图片下方。通过两种尺寸的本地解码检查后即可下载。在手机上也可以长按成图保存。</p><p>识别效果会受光线、打印和压缩影响。收款码请先用微信扫码核对收款方，再投入使用。</p></dialog>
 </body></html>

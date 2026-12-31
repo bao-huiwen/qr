@@ -12,3 +12,26 @@ h1{font:clamp(48px,5.1vw,70px)/1.12 'Ma Shan Zheng',serif;margin:0;letter-spacin
 .actions{gap:16px;margin-top:25px}.actions button{height:56px;flex:1;border:2px solid #23362f;border-radius:15px;box-shadow:2px 3px #23362f;background:#fffcf4;font-size:17px}.actions #download{background:#ffcf56;flex:1.6}
 footer{text-align:center;font-size:13px;color:#617069;padding:8px 0 26px}dialog{width:min(460px,90%);border-radius:20px;border:2px solid #243b31;padding:24px;background:#fffaf1;color:inherit}dialog::backdrop{background:#142e2680}dialog button{float:right;font-size:27px}h2{margin:0}
 @media(max-width:760px){header{height:68px}.brand{font-size:26px}.brand img{width:40px}main{grid-template-columns:100%;gap:29px;padding:24px 0}h1{font-size:45px}.intro{margin:6px 0 16px;font-size:15px}.row{margin:15px 0 8px}.tiles button{height:96px}.tiles img,#plus{height:54px}#inks button{width:31px;height:31px}#inks{gap:17px}.stage{border-radius:20px}.right{width:100%;max-width:500px;margin:auto}.box{height:46px}.actions button{height:50px}.actions{margin-top:18px}.wisps{left:-4%}}
+#themes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+#themes button,#pinned{font-size:14px;padding:6px 0;border:1px solid #c6cec6;border-radius:10px;background:#fffefa;font-weight:500}
+#themes [aria-pressed=true]{color:white;background:#206f5d;border-color:#206f5d}
+#pinned{color:#146354;margin-top:8px;width:100%;border-style:dashed;padding:6px}
+#pinned[hidden]{display:none}#picker{width:min(680px,94%);padding:20px;max-height:90dvh}
+#picker[open]{display:flex;flex-direction:column}
+.pickhead,.pickfoot{display:flex;justify-content:space-between;align-items:center}
+#picker p{font-size:14px;margin:6px 0 12px;color:#456156}
+#gallery{display:grid;grid-template-columns:repeat(6,1fr);overflow:auto;gap:8px;overscroll-behavior:contain;padding:2px}
+#gallery h3{grid-column:1/-1;font-size:16px;margin:8px 0 0}
+#gallery button{font-size:14px;flex-direction:column;border-radius:12px;background:white;border:1px solid #d4dbce;padding:5px 0;gap:3px;position:relative}
+#gallery span{width:90%;aspect-ratio:1;background:url(atlas.webp) no-repeat;background-size:1100% 1100%;mix-blend-mode:multiply}
+#gallery [aria-pressed=true]{background:#d9f4e5;border-color:#146354;box-shadow:0 0 0 1px #146354}
+#gallery [aria-pressed=true]:after{content:'✓';background:#146354;color:white;border-radius:50%;width:20px;position:absolute;top:2px;right:2px}
+.pickfoot{margin-top:15px}.pickfoot button{font-size:16px}#applyPins{padding:10px 16px;background:#ffcf56;border:2px solid;border-radius:12px}
+main{padding-top:28px}.intro{margin:8px 0 18px}.row{margin:16px 0 8px}
+@media(max-width:600px){#gallery{grid-template-columns:repeat(4,1fr);gap:6px}#picker{padding:14px}#themes button{font-size:13px}.row{margin:12px 0 7px}}
+.actions #previous{flex:0 0 50px}.actions{gap:12px}#picker button{float:none}
+
+#feature{margin-top:10px;border-radius:8px;padding:5px 12px;font-size:14px;border:1px solid #a6bbae}
+#feature[aria-pressed=true]{background:#dbefdf;color:#145b46;border-color:#47836b}
+#gallery button{font-size:13px}#gallery span{display:block;flex:none}
+@media(min-width:761px){.right{position:sticky;top:24px;align-self:start;margin-top:16px}.tiles button{height:102px}.tiles img,#plus{height:57px}}

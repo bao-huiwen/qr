@@ -1,6 +1,7 @@
 'use strict';
-const el=id=>document.getElementById(id),artworks=['cloud.webp','charms.webp'].map(path=>{const im=new Image();im.src=path;return im});
-let kind=0,ink=0,seed=0,rev=0,job,outputURL;
+const el=id=>document.getElementById(id),artworks=['cloud.webp','atlas.webp'].map(path=>{const im=new Image();im.src=path;return im});
+const roll=()=>Math.floor(Math.random()*4294967296);
+let pins=[],draft=[],featured=true,theme=0,kind=1,ink=0,seed=roll(),rev=0,job,outputURL;
 const hues=[['原彩',null],['松烟黑',[19,25,23]],['青竹绿',[11,83,67]],['靛蓝',[29,62,123]],['朱砂红',[151,44,33]],['紫檀',[88,47,100]]];
 const buttons=[...document.querySelectorAll('[data-kind]')];
 function clearPreview(message,bad=false){
@@ -10,9 +11,10 @@ function clearPreview(message,bad=false){
 }
 function update(wait=50){
  const current=++rev;clearTimeout(job);
- buttons.forEach((b,i)=>b.setAttribute('aria-pressed',kind===i));
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',kind===Number(b.dataset.kind)));
  [...el('inks').children].forEach((b,i)=>b.setAttribute('aria-pressed',ink===i));
  el('tint').textContent=hues[ink][0];el('length').textContent=el('title').value.length+'/18';
+ syncChoices();
  const text=el('link').value.trim();
  if(!text)return clearPreview('输入内容后，在这里看成图');
  if(new TextEncoder().encode(text).length>270)return clearPreview('内容过长，请缩短至 270 字节以内。',true);
@@ -20,7 +22,8 @@ function update(wait=50){
  job=setTimeout(async()=>{
   try{
    let im=artworks[kind];await im.decode();if(current!==rev)return;
-   let c=draw(text,im,seed,hues[ink][1],kind);
+   if(kind===1)im=arrange(im,pickPattern(text,seed,theme,pins,featured));
+   let c=draw(text,im,seed%100000,hues[ink][1],kind);
    let caption=el('title').value.trim();
    if(caption){
     const frame=sheet(c.width);frame.height+=135;
@@ -47,10 +50,12 @@ hues.forEach(([name,rgb],i)=>{
  b.style.background=rgb?'rgb('+rgb+')':'conic-gradient(#f49c68 0 25%,#ffd059 0 50%,#65b6a0 0 75%,#6091d0 0)';
  b.onclick=()=>{ink=i;update()};el('inks').append(b)
 });
-buttons.forEach((b,i)=>b.onclick=()=>{if(i===2){el('picture').click();return}kind=i;seed=0;update()});
-el('link').oninput=()=>{seed=0;update(400)};el('title').oninput=()=>update(400);
+buttons.forEach(b=>b.onclick=()=>{let i=Number(b.dataset.kind);if(i===2){el('picture').click();return}kind=i;seed=roll();update()});
+el('link').oninput=()=>{past.length=0;el('previous').disabled=true;update(400)};el('title').oninput=()=>update(400);
 el('clear').onclick=()=>{el('link').value='';update();el('link').focus()};
-el('mix').onclick=()=>{seed=(seed+1)%72;update()};
+const past=[];
+el('mix').onclick=()=>{past.push({featured,seed,theme,kind,pins:[...pins],ink});if(past.length>30)past.shift();el('previous').disabled=false;seed=roll();update()};
+el('previous').onclick=()=>{if(!past.length)return;({featured,seed,theme,kind,pins,ink}=past.pop());el('previous').disabled=!past.length;update()};
 el('download').onclick=()=>{if(outputURL){const a=document.createElement('a');a.href=outputURL;a.download='玉瑶司-手绘二维码.png';a.click()}};
 el('help').onclick=()=>el('guide').showModal();
 el('import').onclick=()=>el('source').click();
@@ -74,8 +79,44 @@ for(const id of ['source','picture'])el(id).onchange=async e=>{
    if(artworks[2])URL.revokeObjectURL(artworks[2].src);
    artworks[2]=im;kind=2;el('plus').textContent='';el('plus').style.backgroundImage='url('+im.src+')'
   }
-  seed=0;update()
+  past.length=0;el("previous").disabled=true;seed=roll();update()
  }catch{if(token===rev)clearPreview(id==='source'?'未读出二维码，请换清晰的原图，或直接粘贴链接。':'图片打不开，请换用 PNG 或 JPG。',true)}
  finally{if(artworks[2]!==im)URL.revokeObjectURL(im.src)}
 };
+update()
+themes.forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;
+ b.onclick=()=>{theme=i;kind=1;seed=roll();update()};el('themes').append(b)
+});
+el('feature').onclick=()=>{featured=!featured;update()};
+function syncChoices(){
+ el('feature').setAttribute('aria-pressed',featured);
+ el('feature').textContent=featured?'✓ 突出主图':'突出主图';
+ el('choices').hidden=kind!==1;
+ [...el('themes').children].forEach((b,i)=>b.setAttribute('aria-pressed',theme===i));
+ el('pinned').textContent=pins.length?(featured?'主图优先 · ':'已固定 · ')+pins.map(i=>names[i]).join('、'):'';
+ el('pinned').hidden=!pins.length
+}
+pool.forEach(i=>{
+ if(i%16===0){
+  const h=document.createElement('h3');h.textContent=themes[1+Math.floor(i/16)];el('gallery').append(h)
+ }
+ const tile=document.createElement('button'),icon=document.createElement('span');
+ icon.style.backgroundPosition=(i%11*10)+'% '+(Math.floor(i/11)*10)+'%';
+ tile.append(icon,names[i]);tile.onclick=()=>{
+  if(draft.includes(i))draft=draft.filter(k=>k!==i);else if(draft.length<6)draft.push(i);
+  syncGallery()
+ };
+ el('gallery').append(tile)
+});
+function syncGallery(){
+ el('gallery').querySelectorAll('button').forEach((b,i)=>{
+  b.setAttribute('aria-pressed',draft.includes(i));b.disabled=draft.length>=6&&!draft.includes(i)
+ });
+ el('applyPins').textContent='确认选择 · '+draft.length+'/6'
+}
+el('choose').onclick=el('pinned').onclick=()=>{draft=pins.slice();syncGallery();el('picker').showModal()};
+el('closePicker').onclick=()=>el('picker').close();
+el('resetPins').onclick=()=>{draft=[];syncGallery()};
+el('applyPins').onclick=()=>{pins=draft.slice();kind=1;el('picker').close();update()};
 update()

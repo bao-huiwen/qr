@@ -76,13 +76,6 @@ function draw(text,img,seed,color,kind){
   let cut=img.height*.51;
   ctx.drawImage(img,0,0,img.width,cut,0,0,N,N*.44);
   ctx.drawImage(img,0,cut,img.width,img.height-cut,0,N*.44,N,N*.56);
- }else if(kind===1){
-  const layout=[[1,22,1,12],[0,9,1,11],[2,36,0,12],[3,0,17,16],[4,18,14,21],[5,41,15,15],[6,1,34,13],[7,15,36,20],[8,36,35,19]];
-  for(let [id,x,y,w] of layout){
-   id=(id+seed)%9;
-   const l=[0,410,836][id%3],t=[0,424,864][Math.floor(id/3)];
-   ctx.drawImage(img,l,t,[410,426,418][id%3],[424,430,390][Math.floor(id/3)],S*x,S*y,w*S,w*S)
-  }
  }else{
   let s=Math.min(img.width,img.height);
   ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,N,N)
@@ -112,13 +105,13 @@ function draw(text,img,seed,color,kind){
   for(let y=0;y<57;y++)for(let x=0;x<57;x++){
    const idx=y*57+x,dark=bits[idx],g=samples[idx],blank=finder(x,y);
    const star=extra(x,y)&&!extra(x+1,y)&&!extra(x-1,y)&&!extra(x,y+1)&&!extra(x,y-1);
-   let lim=(dark?radius:radius-.025)*(dark===(+(g<145))&&radius<.4?.74:1);
+   let lim=(dark?radius:radius-.025)*(dark===(+(g<145))&&radius<.42?(kind===1?.90:.74):1);
    for(let j=0;j<S;j++)for(let i=0;i<S;i++){
     let k=((y*S+j)*N+x*S+i)*4,dx=(i+.5)/S-.5,dy=(j+.5)/S-.5;
     let r=Math.sqrt(dx*dx+dy*dy),l=lim+(star?.19*Math.cos(2*Math.atan2(dy,dx))**8:0);
     let a=blank?1:Math.max(0,Math.min(1,(l-r)*22+.5));
-    if(!dark&&p[k+1]>155&&!blank&&radius<.4)a=0;
-    let val=blank?255:dark?16:255;
+    if(!dark&&!blank&&((radius<.4&&p[k+1]>155)||(kind===1&&radius<.42&&p[k]*.3+p[k+1]*.59+p[k+2]*.11>173)))a=0;
+    if(kind===1&&radius<.42&&!blank&&dark===(+(g<145)))a*=.95;let val=blank?255:dark?16:255;
     for(let c=k;c<k+3;c++)p[c]=p[c]*(1-a)+val*a;
     if(color){
      const shade=Math.max(0,Math.min(1,(p[k]*.3+p[k+1]*.59+p[k+2]*.11-35)/135));
@@ -135,7 +128,7 @@ function draw(text,img,seed,color,kind){
   for(let x of [6,28,50])for(let y of [6,28,50])if(x===50&&y===50){for(let i=0;i<3;i++){ctx.fillStyle=i===1?"white":color?"rgb("+color.join(",")+")":"#111";ctx.fillRect(x-2+i,y-2+i,5-2*i,5-2*i)}}
   ctx.restore()
  }
- for(let radius of [.335,.39,.45,.53]){
+ for(let radius of (kind===1?[.417,.44,.48,.53]:[.335,.39,.45,.53])){
   paint(radius);
   if([520,325].every(size=>scan(output,size)===text))return output
  }

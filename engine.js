@@ -72,7 +72,9 @@ function sheet(w){let c=document.createElement('canvas');c.width=c.height=w;retu
 function draw(text,img,seed,color,kind){
  const S=24,N=57*S,output=sheet(S*65),ctx=output.getContext('2d',{willReadFrequently:true});
  ctx.fillStyle='white';ctx.fillRect(0,0,output.width,output.height);ctx.translate(4*S,4*S);
- if(kind===0){
+ if(kind===3){
+  const edge=(img.artInset??1.65)*S;ctx.drawImage(img,edge,edge,N-2*edge,N-2*edge)
+ }else if(kind===0){
   let cut=img.height*.51;
   ctx.drawImage(img,0,0,img.width,cut,0,0,N,N*.44);
   ctx.drawImage(img,0,cut,img.width,img.height-cut,0,N*.44,N,N*.56);
@@ -91,7 +93,7 @@ function draw(text,img,seed,color,kind){
  });
  const bits=fit(text,samples,seed);
  const finder=(x,y)=>x<8&&y<8||x<8&&y>=49||x>=49&&y<8;
- const extra=(x,y)=>x>=0&&x<57&&y>=0&&y<57&&bits[y*57+x]&&!finder(x,y)&&samples[y*57+x]>150;
+ const extra=(x,y)=>!(kind===3&&Math.abs(x-28)<=2&&Math.abs(y-28)<=2)&&x>=0&&x<57&&y>=0&&y<57&&bits[y*57+x]&&!finder(x,y)&&samples[y*57+x]>150;
  ctx.save();ctx.scale(S,S);ctx.lineWidth=.53;ctx.strokeStyle='#131313';ctx.lineCap='round';ctx.beginPath();
  for(let y=0;y<57;y++)for(let x=0;x<57;x++)if(extra(x,y)){
   for(const [i,j] of [[1,0],[0,1],[1,1],[-1,1]])if(extra(x+i,y+j)&&(!i||!j||(!bits[y*57+x+i]&&!bits[(y+j)*57+x]))){
@@ -105,13 +107,13 @@ function draw(text,img,seed,color,kind){
   for(let y=0;y<57;y++)for(let x=0;x<57;x++){
    const idx=y*57+x,dark=bits[idx],g=samples[idx],blank=finder(x,y);
    const star=extra(x,y)&&!extra(x+1,y)&&!extra(x-1,y)&&!extra(x,y+1)&&!extra(x,y-1);
-   let lim=(dark?radius:radius-.025)*(dark===(+(g<145))&&radius<.42?(kind===1?.90:.74):1);
+   let lim=(dark?radius:radius-.025)*(dark===(+(g<145))&&radius<.42?((kind===1||kind===3)?.90:.74):1);
    for(let j=0;j<S;j++)for(let i=0;i<S;i++){
     let k=((y*S+j)*N+x*S+i)*4,dx=(i+.5)/S-.5,dy=(j+.5)/S-.5;
     let r=Math.sqrt(dx*dx+dy*dy),l=lim+(star?.19*Math.cos(2*Math.atan2(dy,dx))**8:0);
     let a=blank?1:Math.max(0,Math.min(1,(l-r)*22+.5));
-    if(!dark&&!blank&&((radius<.4&&p[k+1]>155)||(kind===1&&radius<.42&&p[k]*.3+p[k+1]*.59+p[k+2]*.11>173)))a=0;
-    if(kind===1&&radius<.42&&!blank&&dark===(+(g<145)))a*=.95;let val=blank?255:dark?16:255;
+    if(!dark&&!blank&&((radius<.4&&p[k+1]>155)||((kind===1||kind===3)&&radius<.42&&p[k]*.3+p[k+1]*.59+p[k+2]*.11>173)))a=0;
+    if((kind===1||kind===3)&&radius<.42&&!blank&&dark===(+(g<145)))a*=.95;if(kind===3&&radius<.42){if(dark===(+(g<145)))a*=.94;if(Math.abs(x-28)<=2&&Math.abs(y-28)<=2)a*=.14}let val=blank?255:dark?16:255;
     for(let c=k;c<k+3;c++)p[c]=p[c]*(1-a)+val*a;
     if(color){
      const shade=Math.max(0,Math.min(1,(p[k]*.3+p[k+1]*.59+p[k+2]*.11-35)/135));
@@ -128,7 +130,7 @@ function draw(text,img,seed,color,kind){
   for(let x of [6,28,50])for(let y of [6,28,50])if(x===50&&y===50){for(let i=0;i<3;i++){ctx.fillStyle=i===1?"white":color?"rgb("+color.join(",")+")":"#111";ctx.fillRect(x-2+i,y-2+i,5-2*i,5-2*i)}}
   ctx.restore()
  }
- for(let radius of (kind===1?[.417,.44,.48,.53]:[.335,.39,.45,.53])){
+ for(let radius of (kind===3?[.417,.44,.475,.53]:kind===1?[.417,.44,.48,.53]:[.335,.39,.45,.53])){
   paint(radius);
   if([520,325].every(size=>scan(output,size)===text))return output
  }

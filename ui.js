@@ -1,7 +1,7 @@
 'use strict';
 const el=id=>document.getElementById(id),artworks=['cloud.webp','atlas.webp'].map(path=>{const im=new Image();im.src=path;return im});
 const roll=()=>Math.floor(Math.random()*4294967296);
-let pins=[],draft=[],featured=true,theme=0,kind=1,ink=0,seed=roll(),rev=0,job,outputURL;
+let pins=[],draft=[],featured=true,theme=0,kind=0,scene=1,ink=0,seed=roll(),rev=0,job,outputURL;
 const hues=[['原彩',null],['松烟黑',[19,25,23]],['青竹绿',[11,83,67]],['靛蓝',[29,62,123]],['朱砂红',[151,44,33]],['紫檀',[88,47,100]]];
 const buttons=[...document.querySelectorAll('[data-kind]')];
 function clearPreview(message,bad=false){
@@ -14,16 +14,16 @@ function update(wait=50){
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',kind===Number(b.dataset.kind)));
  [...el('inks').children].forEach((b,i)=>b.setAttribute('aria-pressed',ink===i));
  el('tint').textContent=hues[ink][0];el('length').textContent=el('title').value.length+'/18';
- syncChoices();
+ syncChoices();syncScenes();
  const text=el('link').value.trim();
  if(!text)return clearPreview('输入内容后，在这里看成图');
  if(new TextEncoder().encode(text).length>270)return clearPreview('内容过长，请缩短至 270 字节以内。',true);
  clearPreview('正在绘制…');el('status').textContent='正在绘制并检查识别效果…';
  job=setTimeout(async()=>{
   try{
-   let im=artworks[kind];await im.decode();if(current!==rev)return;
+   const themed=kind===0&&scene>0;let im=themed?loadScene(scene):artworks[kind];await im.decode();if(current!==rev)return;
    if(kind===1)im=arrange(im,pickPattern(text,seed,theme,pins,featured));
-   let c=draw(text,im,seed%100000,hues[ink][1],kind);
+   let c=draw(text,im,seed%100000,hues[ink][1],themed?3:kind);
    let caption=el('title').value.trim();
    if(caption){
     const frame=sheet(c.width);frame.height+=135;
@@ -54,9 +54,9 @@ buttons.forEach(b=>b.onclick=()=>{let i=Number(b.dataset.kind);if(i===2){el('pic
 el('link').oninput=()=>{past.length=0;el('previous').disabled=true;update(400)};el('title').oninput=()=>update(400);
 el('clear').onclick=()=>{el('link').value='';update();el('link').focus()};
 const past=[];
-el('mix').onclick=()=>{past.push({featured,seed,theme,kind,pins:[...pins],ink});if(past.length>30)past.shift();el('previous').disabled=false;seed=roll();update()};
-el('previous').onclick=()=>{if(!past.length)return;({featured,seed,theme,kind,pins,ink}=past.pop());el('previous').disabled=!past.length;update()};
-el('download').onclick=()=>{if(outputURL){const a=document.createElement('a');a.href=outputURL;a.download='玉瑶司-手绘二维码.png';a.click()}};
+el('mix').onclick=()=>{past.push({scene,featured,seed,theme,kind,pins:[...pins],ink});if(past.length>30)past.shift();el('previous').disabled=false;if(kind===0)scene=scene===0?1:3*Math.floor((scene-1)/3)+scene%3+1;seed=roll();update()};
+el('previous').onclick=()=>{if(!past.length)return;({scene,featured,seed,theme,kind,pins,ink}=past.pop());el('previous').disabled=!past.length;update()};
+el('download').onclick=()=>{if(outputURL){const a=document.createElement('a');a.href=outputURL;a.download=kind===0&&scene?'玉瑶司-'+topics[Math.floor((scene-1)/3)][0]+'-'+((scene-1)%3+1)+'.png':'玉瑶司-手绘二维码.png';a.click()}};
 el('help').onclick=()=>el('guide').showModal();
 el('import').onclick=()=>el('source').click();
 for(const id of ['source','picture'])el(id).onchange=async e=>{
@@ -83,7 +83,6 @@ for(const id of ['source','picture'])el(id).onchange=async e=>{
  }catch{if(token===rev)clearPreview(id==='source'?'未读出二维码，请换清晰的原图，或直接粘贴链接。':'图片打不开，请换用 PNG 或 JPG。',true)}
  finally{if(artworks[2]!==im)URL.revokeObjectURL(im.src)}
 };
-update()
 themes.forEach((name,i)=>{
  const b=document.createElement('button');b.textContent=name;
  b.onclick=()=>{theme=i;kind=1;seed=roll();update()};el('themes').append(b)
@@ -119,4 +118,4 @@ el('choose').onclick=el('pinned').onclick=()=>{draft=pins.slice();syncGallery();
 el('closePicker').onclick=()=>el('picker').close();
 el('resetPins').onclick=()=>{draft=[];syncGallery()};
 el('applyPins').onclick=()=>{pins=draft.slice();kind=1;el('picker').close();update()};
-update()
+initScenes();update()

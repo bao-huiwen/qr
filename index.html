@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>玉瑶司 · 手绘二维码</title><link rel="icon" href="boy.png"><link rel="stylesheet" href="font.css"><link rel="stylesheet" href="ui.css"><script defer src="lib.js"></script><script defer src="engine.js"></script><script defer src="ui.js"></script></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M2 12h20M8 8h1m6 8h1"/></symbol>
+<symbol id="shuffle" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" transform="rotate(14 12 12)"/><path d="M9 8h.1M15 16h.1M12 12h.1" stroke-width="3"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></symbol>
+<symbol id="spark" viewBox="0 0 32 32"><path d="M16 1Q17 14 30 16Q17 18 16 31Q14 18 2 16Q14 14 16 1Z" fill="#ffcc55"/></symbol>
+</defs></svg>
+<header><div class="brand"><img src="boy.png" alt="">玉瑶司</div><button id="help"><span>?</span> 使用说明</button></header>
+<main>
+<section class="panel">
+<h1>手绘二维码<svg><use href="#spark"/></svg></h1>
+<p class="intro">给链接画一张能扫一扫的国风小画。</p>
+<div class="row"><label for="link">链接或文字</label><button id="import"><svg><use href="#scan"/></svg>识别原二维码</button></div>
+<div class="box"><input id="link" value="https://example.com" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴链接或输入文字"><button id="clear" aria-label="清空内容">×</button></div>
+<input type="file" id="source" hidden accept="image/*">
+<div class="row">手绘图案</div>
+<div class="tiles">
+<button data-kind="0" aria-pressed="true"><img src="boy.png" alt="">云游小道童</button>
+<button data-kind="1" aria-pressed="false"><img src="gourd.png" alt="">道家小物</button>
+<button id="custom" data-kind="2" aria-pressed="false"><span id="plus">＋</span>自选底图</button>
+</div><input type="file" hidden id="picture" accept="image/*">
+<div class="row">墨色 <small id="tint">原彩</small></div>
+<div id="inks"></div>
+<div class="row"><label for="title">落款 <small>选填</small></label></div>
+<div class="box"><input id="title" placeholder="例如 玉瑶司国学工作室" maxlength="18"><small id="length">0/18</small></div>
+</section>
+<section class="right">
+<div class="stage">
+<img class="wisps" src="cloud.png" alt=""><svg class="star"><use href="#spark"/></svg><svg class="tiny"><use href="#spark"/></svg>
+<div class="paper"><img id="preview" alt="手绘二维码预览" hidden><div id="empty">正在绘制…</div></div>
+<div role="status" id="status">生成中…</div>
+</div>
+<div class="actions"><button id="mix"><svg><use href="#shuffle"/></svg>换一张</button><button id="download" disabled><svg><use href="#save"/></svg>下载 PNG</button></div>
+</section></main>
+<footer>仅在本机处理 · 不上传图片和链接</footer>
+<dialog id="guide"><form method="dialog"><button aria-label="关闭">×</button></form><h2>使用说明</h2><p>输入网址或文字，或点击「识别原二维码」导入截图。请核对识别出的内容，系统会照原文编码。</p><p>选择手绘图案和墨色。自选底图建议用白底、粗线条的正方形插画。链接越短，能保留的图案越多。「换一张」会调整线条或小物位置。</p><p>落款只显示在图片下方。通过两种尺寸的本地解码检查后即可下载。在手机上也可以长按成图保存。</p><p>识别效果会受光线、打印和压缩影响。收款码请先用微信扫码核对收款方，再投入使用。</p></dialog>
+</body></html>
